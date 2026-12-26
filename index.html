@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heathfit Fitness Tracker</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f1f8f6;
+  color: #173e43;
+  margin: 0;
+  padding: 20px;
+}
+
+.container {
+  max-width: 850px;
+  margin: auto;
+}
+
+header {
+  background: linear-gradient(120deg, #087e88, #27b99d);
+  color: white;
+  padding: 25px;
+  border-radius: 18px;
+}
+
+header h1 {
+  margin: 0 0 8px;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.card {
+  background: white;
+  border: 1px solid #d5e6e6;
+  border-radius: 15px;
+  padding: 20px;
+  margin-top: 15px;
+}
+
+.number {
+  font-size: 30px;
+  font-weight: bold;
+  color: #087e88;
+}
+
+.exercise {
+  background: #f7fcfa;
+  border: 1px solid #d5e6e6;
+  padding: 15px;
+  border-radius: 12px;
+  margin: 12px 0;
+}
+
+.exercise h3 {
+  margin-top: 0;
+}
+
+.timer {
+  font-size: 32px;
+  font-weight: bold;
+  color: #087e88;
+  margin: 12px 0;
+}
+
+button {
+  background: #087e88;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 5px 5px 5px 0;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #06636b;
+}
+
+button.secondary {
+  background: #dff2ed;
+  color: #075d60;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid orange;
+  outline-offset: 2px;
+}
+
+input {
+  width: 80px;
+  padding: 8px;
+  border: 1px solid #9abbbc;
+  border-radius: 7px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.muted {
+  color: #56737b;
+  font-size: 14px;
+}
+
+.gps-box {
+  background: #e8f7f1;
+  padding: 15px;
+  border-radius: 12px;
+  margin-top: 12px;
+}
+
+.gps-value {
+  font-size: 24px;
+  font-weight: bold;
+  color: #087e88;
+  margin: 8px 0;
+}
+
+.gps-label {
+  font-size: 13px;
+  color: #56737b;
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.day {
+  text-align: center;
+  min-width: 0;
+}
+
+.bar-container {
+  height: 120px;
+  background: #e8f3f1;
+  display: flex;
+  align-items: flex-end;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.bar {
+  width: 100%;
+  background: #16a994;
+  border-radius: 6px 6px 0 0;
+}
+
+.day small {
+  display: block;
+  margin-top: 6px;
+}
+
+.day strong {
+  font-size: 12px;
+}
+
+#history {
+  line-height: 1.9;
+  padding-left: 22px;
+}
+
+#status {
+  color: #087e88;
+  font-weight: bold;
+}
+
+.notice {
+  background: #e4f5ed;
+  padding: 15px;
+  border-radius: 12px;
+  margin-top: 15px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+  <h1>💚 HealthBuddy</h1>
+  <p>Hemanth's Fitness Dashboard</p>
+  <p>Exercise Timers, GPS Tracking & Weekly Progress</p>
+</header>
+
+<div class="dashboard">
+
+  <section class="card">
+    <h2>🏃 Today</h2>
+    <div class="number" id="today">0 min</div>
+    <p class="muted">Completed workouts today</p>
+  </section>
+
+  <section class="card">
+    <h2>📅 This Week</h2>
+    <div class="number" id="weekTotal">0 min</div>
+    <p id="workoutCount" class="muted">0 workouts recorded</p>
+  </section>
+
+  <section class="card">
+    <h2>📍 Weekly Distance</h2>
+    <div class="number" id="weekDistance">0.00 km</div>
+    <p class="muted">Walking and running distance</p>
+  </section>
+
+</div>
+
+<section class="card">
+  <h2>🏋️ Exercise Library</h2>
+  <p class="muted">
+    Choose an exercise, start its timer, and save your workout.
+    Walking and Running can track your GPS distance and pace.
+  </p>
+
+  <div id="exerciseList"></div>
+</section>
+
+<section class="card">
+  <h2>📊 Weekly Workout Tracker</h2>
+  <p id="weekDates" class="muted"></p>
+
+  <div class="days" id="weeklyChart"></div>
+
+  <h2>Workout History</h2>
+  <ol id="history"></ol>
+
+  <button class="secondary" id="clearHistory">
+    Clear Workout History
+  </button>
+</section>
+
+<div class="notice">
+  <strong>Safety and privacy:</strong>
+  Location tracking starts only when you press Start for Walking
+  or Running and allow location access. Exact GPS coordinates
+  are not saved. Exercise comfortably and stop if something hurts.
+  Avoid activities that trigger knee or thigh pain.
+  This is a fitness learning app, not medical advice.
+</div>
+
+<p id="status" aria-live="polite"></p>
+
+</div>
+
+<script>
+const exercises = [
+  {
+    name: "Walking",
+    icon: "🚶",
+    minutes: 10,
+    gps: true,
+    description: "Walk comfortably on a safe path."
+  },
+  {
+    name: "Gentle Stretching",
+    icon: "🤸",
+    minutes: 5,
+    gps: false,
+    description: "Stretch your arms and shoulders gently."
+  },
+  {
+    name: "Cycling",
+    icon: "🚴",
+    minutes: 15,
+    gps: false,
+    description: "Cycle safely with a helmet and adult guidance."
+  },
+  {
+    name: "Breathing & Relaxation",
+    icon: "🧘",
+    minutes: 5,
+    gps: false,
+    description: "Sit comfortably and breathe slowly."
+  },
+  {
+    name: "Running",
+    icon: "🏃",
+    minutes: 10,
+    gps: true,
+    description: "Warm up gently and run only when pain-free."
+  },
+  {
+    name: "Full Body Workout",
+    icon: "💪",
+    minutes: 10,
+    gps: false,
+    description: "Try arm circles, wall push-ups and balance exercises."
+  }
+];
+
+const STORAGE_KEY = "healthbuddy-workouts-v3";
+
+let workouts = [];
+
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+  if (Array.isArray(saved)) {
+    workouts = saved.filter(w =>
+      w &&
+      typeof w.date === "string" &&
+      typeof w.name === "string" &&
+      Number.isFinite(w.seconds) &&
+      w.seconds > 0
+    );
+  }
+} catch (error) {
+  workouts = [];
+}
+
+const timerStates = [];
+let activeTimer = -1;
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, "0");
+
+function dateKey(date) {
+  return date.getFullYear() + "-" +
+    pad(date.getMonth() + 1) + "-" +
+    pad(date.getDate());
+}
+
+function todayKey() {
+  return dateKey(new Date());
+}
+
+function formatTime(seconds) {
+  const total = Math.max(0, Math.floor(seconds));
+
+  return pad(Math.floor(total / 60)) +
+    ":" + pad(total % 60);
+}
+
+function formatMinutes(seconds) {
+  return (seconds / 60).toFixed(1).replace(/\.0$/, "");
+}
+
+function formatPace(seconds, metres) {
+  if (seconds <= 0 || metres <= 0) return "--:--";
+
+  const paceSeconds = seconds / (metres / 1000);
+
+  if (!Number.isFinite(paceSeconds) || paceSeconds > 3600) {
+    return "--:--";
+  }
+
+  const rounded = Math.round(paceSeconds);
+
+  return Math.floor(rounded / 60) +
+    ":" + pad(rounded % 60);
+}
+
+function showStatus(message) {
+  $("status").textContent = message;
+}
+
+function saveStorage() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(workouts));
+  } catch (error) {
+    showStatus("Browser storage unavailable. History may not persist.");
+  }
+}
+
+// Calculate distance between GPS coordinates in metres.
+function calculateDistance(lat1, lon1, lat2, lon2) {
+  const R = 6371000;
+  const radians = degrees => degrees * Math.PI / 180;
+
+  const dLat = radians(lat2 - lat1);
+  const dLon = radians(lon2 - lon1);
+
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(radians(lat1)) *
+    Math.cos(radians(lat2)) *
+    Math.sin(dLon / 2) ** 2;
+
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+function updateGPSDisplay(state) {
+  if (!state.gps) return;
+
+  state.distanceDisplay.textContent =
+    (state.distance / 1000).toFixed(2) + " km";
+
+  const elapsed = state.duration - state.remaining;
+
+  state.averagePace.textContent =
+    "Average pace: " +
+    formatPace(elapsed, state.distance) + " min/km";
+}
+
+function stopGPS(state) {
+  // Invalidate any previously queued GPS callbacks.
+  state.gpsSession++;
+
+  if (state.watchId !== null) {
+    navigator.geolocation.clearWatch(state.watchId);
+    state.watchId = null;
+  }
+
+  state.lastPosition = null;
+  state.paceSamples = [];
+
+  if (state.gps) {
+    state.livePace.textContent = "--:-- min/km";
+  }
+}
+
+function startGPS(state) {
+  if (!state.gps) return;
+
+  if (!navigator.geolocation) {
+    showStatus("GPS is not supported by this browser.");
+    return;
+  }
+
+  // Start a fresh segment when resuming.
+  stopGPS(state);
+  const session = state.gpsSession;
+
+  state.watchId = navigator.geolocation.watchPosition(
+    position => {
+      if (
+        session !== state.gpsSession ||
+        state.interval === null
+      ) return;
+
+      const {
+        latitude,
+        longitude,
+        accuracy
+      } = position.coords;
+
+      if (!Number.isFinite(accuracy) || accuracy > 30) return;
+
+      const current = {
+        latitude,
+        longitude,
+        timestamp: position.timestamp
+      };
+
+      if (state.lastPosition) {
+        const metres = calculateDistance(
+          state.lastPosition.latitude,
+          state.lastPosition.longitude,
+          latitude,
+          longitude
+        );
+
+        const elapsedSeconds =
+          (current.timestamp - state.lastPosition.timestamp) / 1000;
+
+        // Reject tiny movements and implausible GPS jumps.
+        if (
+          elapsedSeconds > 0 &&
+          metres >= 3 &&
+          metres / elapsedSeconds <= 12
+        ) {
+          state.distance += metres;
+        }
+      }
+
+      state.lastPosition = current;
+
+      const now = Date.now();
+
+      state.paceSamples.push({
+        time: now,
+        distance: state.distance
+      });
+
+      state.paceSamples = state.paceSamples.filter(
+        sample => now - sample.time <= 30000
+      );
+
+      if (state.paceSamples.length >= 2) {
+        const first = state.paceSamples[0];
+        const last = state.paceSamples[state.paceSamples.length - 1];
+
+        const seconds = (last.time - first.time) / 1000;
+        const metres = last.distance - first.distance;
+
+        state.livePace.textContent =
+          formatPace(seconds, metres) + " min/km";
+      }
+
+      updateGPSDisplay(state);
+    },
+    error => {
+      if (session !== state.gpsSession) return;
+
+      if (error.code === 1) {
+        showStatus("Location permission denied. Timer still works.");
+      } else {
+        showStatus("GPS unavailable. Distance may be incomplete.");
+      }
+    },
+    {
+      enableHighAccuracy: true,
+      maximumAge: 0,
+      timeout: 15000
+    }
+  );
+}
+
+function stopTimer(index) {
+  const state = timerStates[index];
+
+  if (state.interval !== null) {
+    clearInterval(state.interval);
+    state.interval = null;
+  }
+
+  state.lastTick = null;
+  stopGPS(state);
+
+  if (activeTimer === index) {
+    activeTimer = -1;
+  }
+}
+
+function updateTimerDisplay(index) {
+  const state = timerStates[index];
+
+  state.display.textContent = formatTime(state.remaining);
+
+  const running = state.interval !== null;
+  const elapsed = state.duration - state.remaining;
+
+  // Pause appears only after Start.
+  state.pauseButton.classList.toggle("hidden", !running);
+
+  // Start/Resume is hidden while running.
+  state.startButton.classList.toggle("hidden", running);
+
+  state.startButton.textContent =
+    elapsed > 0 ? "▶ Resume" : "▶ Start";
+
+  state.startButton.disabled = state.remaining === 0;
+  state.saveButton.disabled = elapsed < 1;
+
+  updateGPSDisplay(state);
+}
+
+function tick(index) {
+  const state = timerStates[index];
+
+  if (state.interval === null) return;
+
+  const now = Date.now();
+  const elapsed = Math.floor((now - state.lastTick) / 1000);
+
+  if (elapsed > 0) {
+    state.remaining = Math.max(0, state.remaining - elapsed);
+    state.lastTick += elapsed * 1000;
+
+    if (state.remaining === 0) {
+      stopTimer(index);
+      showStatus(state.name + " timer finished! Save your workout.");
+    }
+
+    updateTimerDisplay(index);
+  }
+}
+
+function createExercise(exercise, index) {
+  const card = document.createElement("div");
+  card.className = "exercise";
+
+  const title = document.createElement("h3");
+  title.textContent = exercise.icon + " " + exercise.name;
+
+  const description = document.createElement("p");
+  description.textContent = exercise.description;
+
+  const label = document.createElement("label");
+  label.textContent = "Timer duration (minutes): ";
+
+  const input = document.createElement("input");
+  input.type = "number";
+  input.min = "1";
+  input.max = "120";
+  input.step = "1";
+  input.value = exercise.minutes;
+  input.setAttribute("aria-label", exercise.name + " timer minutes");
+  label.appendChild(input);
+
+  const display = document.createElement("div");
+  display.className = "timer";
+
+  const startButton = document.createElement("button");
+  startButton.type = "button";
+  startButton.textContent = "▶ Start";
+
+  const pauseButton = document.createElement("button");
+  pauseButton.type = "button";
+  pauseButton.textContent = "⏸ Pause";
+  pauseButton.className = "secondary hidden";
+
+  const resetButton = document.createElement("button");
+  resetButton.type = "button";
+  resetButton.textContent = "↻ Reset";
+  resetButton.className = "secondary";
+
+  const saveButton = document.createElement("button");
+  saveButton.type = "button";
+  saveButton.textContent = "Save Workout";
+
+  card.append(
+    title, description, label, display,
+    startButton, pauseButton, resetButton, saveButton
+  );
+
+  let distanceDisplay = null;
+  let livePace = null;
+  let averagePace = null;
+
+  if (exercise.gps) {
+    const gpsBox = document.createElement("div");
+    gpsBox.className = "gps-box";
+
+    const distanceLabel = document.createElement("div");
+    distanceLabel.className = "gps-label";
+    distanceLabel.textContent = "📍 Distance";
+
+    distanceDisplay = document.createElement("div");
+    distanceDisplay.className = "gps-value";
+    distanceDisplay.textContent = "0.00 km";
+
+    const paceLabel = document.createElement("div");
+    paceLabel.className = "gps-label";
+    paceLabel.textContent = "⚡ Live Pace";
+
+    livePace = document.createElement("div");
+    livePace.className = "gps-value";
+    livePace.textContent = "--:-- min/km";
+
+    averagePace = document.createElement("div");
+    averagePace.className = "gps-label";
+    averagePace.textContent = "Average pace: --:-- min/km";
+
+    gpsBox.append(
+      distanceLabel,
+      distanceDisplay,
+      paceLabel,
+      livePace,
+      averagePace
+    );
+
+    card.appendChild(gpsBox);
+  }
+
+  $("exerciseList").appendChild(card);
+
+  const state = {
+    name: exercise.name,
+    gps: exercise.gps,
+    duration: exercise.minutes * 60,
+    remaining: exercise.minutes * 60,
+    interval: null,
+    lastTick: null,
+    watchId: null,
+    gpsSession: 0,
+    lastPosition: null,
+    distance: 0,
+    paceSamples: [],
+    distanceDisplay,
+    livePace,
+    averagePace,
+    display,
+    startButton,
+    pauseButton,
+    saveButton
+  };
+
+  timerStates.push(state);
+
+  function reset() {
+    stopTimer(index);
+
+    const minutes = Number(input.value);
+
+    if (!Number.isInteger(minutes) || minutes < 1 || minutes > 120) {
+      showStatus("Enter a whole number between 1 and 120 minutes.");
+      input.value = exercise.minutes;
+      updateTimerDisplay(index);
+      return false;
+    }
+
+    state.duration = minutes * 60;
+    state.remaining = state.duration;
+    state.distance = 0;
+
+    if (state.gps) {
+      state.livePace.textContent = "--:-- min/km";
+    }
+
+    updateTimerDisplay(index);
+    return true;
+  }
+
+  input.addEventListener("change", () => {
+    if (state.interval === null) reset();
+  });
+
+  startButton.addEventListener("click", () => {
+    if (activeTimer !== -1 && activeTimer !== index) {
+      const previous = activeTimer;
+      tick(previous);
+      stopTimer(previous);
+      updateTimerDisplay(previous);
+    }
+
+    if (state.remaining === state.duration && !reset()) return;
+    if (state.remaining === 0) return;
+
+    activeTimer = index;
+    state.lastTick = Date.now();
+    state.interval = setInterval(() => tick(index), 250);
+
+    if (state.gps) startGPS(state);
+
+    updateTimerDisplay(index);
+    showStatus(exercise.name + " timer started.");
+  });
+
+  pauseButton.addEventListener("click", () => {
+    tick(index);
+    stopTimer(index);
+    updateTimerDisplay(index);
+    showStatus(exercise.name + " paused.");
+  });
+
+  resetButton.addEventListener("click", () => {
+    if (reset()) showStatus(exercise.name + " timer reset.");
+  });
+
+  saveButton.addEventListener("click", () => {
+    tick(index);
+
+    const elapsed = state.duration - state.remaining;
+
+    if (elapsed < 1) {
+      showStatus("Start the timer before saving.");
+      return;
+    }
+
+    stopTimer(index);
+
+    workouts.push({
+      date: todayKey(),
+      name: exercise.name,
+      seconds: elapsed,
+      distanceKm: state.gps ? state.distance / 1000 : 0,
+      averagePace: state.gps
+        ? formatPace(elapsed, state.distance)
+        : null
+    });
+
+    workouts = workouts.slice(-500);
+    saveStorage();
+
+    const savedDistance = state.distance;
+
+    state.remaining = state.duration;
+    state.distance = 0;
+
+    if (state.gps) {
+      state.livePace.textContent = "--:-- min/km";
+    }
+
+    updateTimerDisplay(index);
+    updateDashboard();
+
+    showStatus(
+      "Saved " + exercise.name + ": " +
+      formatMinutes(elapsed) + " min" +
+      (state.gps
+        ? ", " + (savedDistance / 1000).toFixed(2) + " km."
+        : ".")
+    );
+  });
+
+  updateTimerDisplay(index);
+}
+
+function updateDashboard() {
+  const now = new Date();
+  const weekday = now.getDay();
+
+  const monday = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() - ((weekday + 6) % 7)
+  );
+
+  const dates = Array.from({ length: 7 }, (_, i) => {
+    const date = new Date(monday);
+    date.setDate(monday.getDate() + i);
+    return dateKey(date);
+  });
+
+  const weeklyWorkouts = workouts.filter(w => dates.includes(w.date));
+
+  const totals = dates.map(date =>
+    weeklyWorkouts
+      .filter(w => w.date === date)
+      .reduce((sum, w) => sum + w.seconds, 0)
+  );
+
+  const weeklySeconds = totals.reduce((a, b) => a + b, 0);
+
+  const todaySeconds = workouts
+    .filter(w => w.date === todayKey())
+    .reduce((sum, w) => sum + w.seconds, 0);
+
+  const weeklyDistance = weeklyWorkouts.reduce(
+    (sum, w) => sum +
+      (Number.isFinite(w.distanceKm) ? w.distanceKm : 0),
+    0
+  );
+
+  $("today").textContent = formatMinutes(todaySeconds) + " min";
+  $("weekTotal").textContent = formatMinutes(weeklySeconds) + " min";
+  $("weekDistance").textContent = weeklyDistance.toFixed(2) + " km";
+
+  $("workoutCount").textContent =
+    weeklyWorkouts.length + " workouts recorded";
+
+  $("weekDates").textContent = dates[0] + " to " + dates[6];
+
+  const chart = $("weeklyChart");
+  chart.replaceChildren();
+
+  const max = Math.max(60, ...totals);
+  const labels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+  totals.forEach((seconds, index) => {
+    const day = document.createElement("div");
+    day.className = "day";
+
+    const barContainer = document.createElement("div");
+    barContainer.className = "bar-container";
+
+    const bar = document.createElement("div");
+    bar.className = "bar";
+    bar.style.height = (seconds / max * 100) + "%";
+
+    barContainer.appendChild(bar);
+
+    const label = document.createElement("small");
+    label.textContent = labels[index];
+
+    const value = document.createElement("strong");
+    value.textContent = formatMinutes(seconds);
+
+    day.title = dates[index] + ": " + formatMinutes(seconds) + " min";
+    day.append(barContainer, label, value);
+    chart.appendChild(day);
+  });
+
+  const history = $("history");
+  history.replaceChildren();
+
+  const recent = weeklyWorkouts.slice(-12).reverse();
+
+  if (recent.length === 0) {
+    const item = document.createElement("li");
+    item.textContent = "No workouts recorded this week.";
+    history.appendChild(item);
+  } else {
+    recent.forEach(workout => {
+      const item = document.createElement("li");
+
+      const distance = Number.isFinite(workout.distanceKm)
+        ? workout.distanceKm
+        : 0;
+
+      item.textContent =
+        workout.date + " | " +
+        workout.name + " | " +
+        formatMinutes(workout.seconds) + " min" +
+        (distance > 0
+          ? " | " + distance.toFixed(2) + " km" +
+            " | " + (workout.averagePace || "--:--") + " min/km"
+          : "");
+
+      history.appendChild(item);
+    });
+  }
+}
+
+$("clearHistory").addEventListener("click", () => {
+  if (!confirm("Delete all saved workout history?")) return;
+
+  workouts = [];
+  saveStorage();
+  updateDashboard();
+  showStatus("Workout history cleared.");
+});
+
+exercises.forEach(createExercise);
+updateDashboard();
+</script>
+
+</body>
+</html>
